@@ -6,7 +6,7 @@ const S=window.SITE;
 
 const car=document.getElementById('car');let P=[];
 function render(){
-  car.innerHTML=P.map((p,i)=>`<li><a class="card" href="${S.purl(p)}"><div class="ph"><img src="${S.esc(S.sm(p.img[0]))}" alt="" loading="${i<2?'eager':'lazy'}" decoding="async" sizes="(max-width:700px) 78vw, 27vw"></div><div><h3>${S.esc(S.tt(p))}</h3><small>${S.esc(S.mm(p))}</small></div></a></li>`).join('');
+  car.innerHTML=P.map((p,i)=>`<li><a class="card" href="${S.purl(p)}"><div class="ph"><img src="${S.esc(S.sm(p.img[0]))}" alt="" loading="${i<2?'eager':'lazy'}" decoding="async"></div><div><h3>${S.esc(S.tt(p))}</h3><small>${S.esc(S.mm(p))}</small></div></a></li>`).join('');
   bar();
 }
 S.projects().then(r=>{P=r;render()});
