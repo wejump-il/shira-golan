@@ -1,3 +1,5 @@
+/* GitHub Pages can't send frame-ancestors: refuse to run inside someone else's frame (clickjacking) */
+if(top!==self)throw new Error('framed');
 {
 const C=window.SITE_CFG||{},app=document.getElementById('app'),hdA=document.getElementById('hdA');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,7 +44,7 @@ async function listView(){
   hdA.innerHTML=`<button class="btn ghost sm" id="out">יציאה</button>`;
   document.getElementById('out').onclick=async()=>{await sb.auth.signOut();loginView()};
   if(!await load())return;
-  app.innerHTML=`<div class="top"><h1>הפרויקטים שלך</h1><div class="tb"><a class="btn ghost" href="./" target="_blank" rel="noopener">לאתר</a><button class="btn" id="new">+ פרויקט חדש</button></div></div>
+  app.innerHTML=`<div class="top"><h1>הפרויקטים שלך</h1><div class="tb"><a class="btn ghost" href="./" target="_blank" rel="noopener noreferrer">לאתר</a><button class="btn" id="new">+ פרויקט חדש</button></div></div>
    <div class="list" id="list">${projects.length?projects.map((p,i)=>`<div class="row" data-id="${esc(p.id)}">
      ${p.images[0]?`<img src="${esc(p.images[0])}" alt="">`:'<div class="ph"></div>'}
      <div><b>${esc(p.title)}${p.hidden?'<span class="tag">מוסתר</span>':''}${p.big?'<span class="tag">גדול</span>':''}</b><small>${esc(p.place)}${p.place?', ':''}${p.images.length} תמונות</small></div>
