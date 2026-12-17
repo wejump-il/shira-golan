@@ -43,7 +43,7 @@ async function listView(){
   document.getElementById('out').onclick=async()=>{await sb.auth.signOut();loginView()};
   if(!await load())return;
   app.innerHTML=`<div class="top"><h1>הפרויקטים שלך</h1><div class="tb"><a class="btn ghost" href="./" target="_blank" rel="noopener">לאתר</a><button class="btn" id="new">+ פרויקט חדש</button></div></div>
-   <div class="list" id="list">${projects.length?projects.map((p,i)=>`<div class="row" data-id="${p.id}">
+   <div class="list" id="list">${projects.length?projects.map((p,i)=>`<div class="row" data-id="${esc(p.id)}">
      ${p.images[0]?`<img src="${esc(p.images[0])}" alt="">`:'<div class="ph"></div>'}
      <div><b>${esc(p.title)}${p.hidden?'<span class="tag">מוסתר</span>':''}${p.big?'<span class="tag">גדול</span>':''}</b><small>${esc(p.place)}${p.place?', ':''}${p.images.length} תמונות</small></div>
      <div class="ord"><button data-mv="-1" aria-label="להזיז למעלה" ${i===0?'disabled':''}>↑</button><button data-mv="1" aria-label="להזיז למטה" ${i===projects.length-1?'disabled':''}>↓</button></div></div>`).join(''):'<div class="empty">עוד אין פרויקטים. צרי את הראשון.</div>'}</div>`;
@@ -114,6 +114,7 @@ function editView(p){
 }
 /* Instagram inbox: posts pulled daily by the ig-sync function, each one "publish" or "skip" */
 const fnErr=async r=>{try{return (await r.error.context.json()).error||r.error.message}catch(e){return r.error?.message||'שגיאה'}};
+const igLink=u=>/^https:\/\/www\.instagram\.com\/[\w/-]+$/.test(u||'')?`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">לפוסט ↗</a>`:'';
 const fmtD=d=>d?new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}):'';
 async function igSection(){
   const {data:inbox,error}=await sb.from('ig_inbox').select('*').eq('status','new').order('taken_at',{ascending:false});
@@ -131,7 +132,7 @@ async function igSection(){
     <div class="list">${inbox.map(it=>`<div class="igc" data-ig="${esc(it.ig_id)}"><img src="${esc(it.images[0]||'')}" alt="" loading="lazy">
       <div><b>${esc(it.title||it.title_en||'בלי כותרת')}</b><small>${it.images.length} תמונות · ${fmtD(it.taken_at)}</small>
       <p>${esc(it.caption)}</p>
-      <div class="a"><button class="btn" data-a="pub">פרסום באתר</button><button class="btn ghost" data-a="skip">דילוג</button>${it.permalink?`<a class="lk" href="${esc(it.permalink)}" target="_blank" rel="noopener">לפוסט ↗</a>`:''}</div></div></div>`).join('')
+      <div class="a"><button class="btn" data-a="pub">פרסום באתר</button><button class="btn ghost" data-a="skip">דילוג</button>${igLink(it.permalink)}</div></div></div>`).join('')
       ||(st?.connected?'<div class="empty sm">אין פוסטים חדשים.</div>':'')}</div>
     ${st?.connected?'<button class="more" id="igSk">פוסטים שדילגת עליהם ←</button><div class="list sk" id="igSkL"></div>':''}`;
   app.querySelector('.top').after(box);
@@ -148,7 +149,7 @@ async function igSection(){
     const L=document.getElementById('igSkL');if(error){toast('לא הצלחנו לטעון');sk.disabled=false;return}sk.remove();
     L.innerHTML=rows.length?rows.map(it=>`<div class="igc" data-ig="${esc(it.ig_id)}">${it.images[0]?`<img src="${esc(it.images[0])}" alt="" loading="lazy">`:'<div class="ph"></div>'}
       <div><b>${esc(it.title||it.title_en||'בלי כותרת')}</b><small>${fmtD(it.taken_at)}</small><p>${esc(it.caption)}</p>
-      <div class="a"><button class="btn ghost" data-a="back">להחזיר לרשימה</button>${it.permalink?`<a class="lk" href="${esc(it.permalink)}" target="_blank" rel="noopener">לפוסט ↗</a>`:''}</div></div></div>`).join(''):'<div class="empty sm">אין פוסטים שדילגת עליהם.</div>';
+      <div class="a"><button class="btn ghost" data-a="back">להחזיר לרשימה</button>${igLink(it.permalink)}</div></div></div>`).join(''):'<div class="empty sm">אין פוסטים שדילגת עליהם.</div>';
     L.onclick=async e=>{const b=e.target.closest('[data-a="back"]');if(!b)return;b.disabled=true;b.textContent='מחזירה…';
       const r=await sb.functions.invoke('ig-sync',{body:{action:'restore',ig_id:b.closest('.igc').dataset.ig}});
       if(r.error){toast('לא הצלחנו להחזיר: '+await fnErr(r));b.disabled=false;b.textContent='להחזיר לרשימה';return}
