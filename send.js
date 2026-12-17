@@ -15,9 +15,13 @@ const CFG = {
 /* ---- מכאן קוד משותף לכל העסקים ---- */
 const $ = id => document.getElementById(id);
 const KEY = 'reviewSender:' + location.pathname;
-const store = JSON.parse(localStorage.getItem(KEY) || '{}');
-store.queue = store.queue || [];
-const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+const store = { queue: [] };
+try {
+  const q = JSON.parse(localStorage.getItem(KEY) || '{}').queue;
+  if (Array.isArray(q)) store.queue = q.filter(x => x && typeof x === 'object')
+    .map(x => ({ name: String(x.name || ''), phone: String(x.phone || ''), sent: +x.sent || 0 }));
+} catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 let kind = 'now', edited = false;
 
 $('logo').src = CFG.logo; $('logo').alt = CFG.biz; $('qrBiz').textContent = CFG.biz;
@@ -25,7 +29,7 @@ $('pending').hidden = !CFG.pending;
 
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 function firstName(n){ return (n || '').trim().split(/\s+/)[0] || ''; }
-function compose(name, k){ const f = firstName(name); return CFG.msgs[k || kind].replace('{שם}', f ? ' ' + f : '').replace('{קישור}', CFG.link).replace('{אתר}', CFG.site); }
+function compose(name, k){ const f = firstName(name); return CFG.msgs[k || kind].replace('{שם}', () => f ? ' ' + f : '').replace('{קישור}', CFG.link).replace('{אתר}', CFG.site); }
 // 050-123 4567 / +972 50... / 972... → 97250...; מחזיר '' אם ריק ו-null אם לא תקין
 function normPhone(p){
   let d = (p || '').replace(/\D/g, '');
@@ -50,7 +54,7 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   refresh();
 });
 // ?k=old opens straight on the old-client message (the link we send Shira for the old-clients round)
-{ const k = new URLSearchParams(location.search).get('k'); const b = k && document.querySelector('.seg button[data-kind="' + k + '"]'); if (b) b.click(); }
+{ const k = new URLSearchParams(location.search).get('k'); if (k === 'old') document.querySelector('.seg button[data-kind="old"]').click(); }
 $('name').oninput = refresh; $('phone').oninput = refresh;
 $('msg').oninput = () => { edited = true; refresh(); };
 $('send').onclick = e => {
@@ -109,7 +113,8 @@ function renderQueue(){
     b.textContent = x.sent ? 'שוב' : 'שליחה';
     b.onclick = () => {
       const p = normPhone(x.phone);
-      window.open(waUrl(p, compose(x.name, 'old')), '_blank', 'noopener');
+      if (!p) return;
+      window.open(waUrl(p, compose(x.name, 'old')), '_blank', 'noopener,noreferrer');
       store.queue[x.i].sent = Date.now(); save(); renderQueue();
     };
     const del = document.createElement('button'); del.type = 'button'; del.className = 'x'; del.textContent = '✕'; del.setAttribute('aria-label', 'הסרה של ' + (x.name || x.phone));
