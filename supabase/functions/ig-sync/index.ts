@@ -26,6 +26,10 @@ const isIgToken = (t: string) => t.startsWith("IG");
 const PUBLISH_TAG = "#לאתר";
 const AUTO_PUBLISH = false; // 7.12.2026: off, everything goes through the bot
 const PER_RUN = 8; // new posts handled per call; the rest wait for the next run (keeps under the time limit)
+const CDN = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/; // photos are fetched only from Meta's CDN
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PHOTO = 15 * 1024 * 1024;
+const IG_ID = /^\d{1,30}$/;
 
 const db = createClient(SB_URL, SERVICE, { auth: { persistSession: false } });
 
@@ -53,6 +57,15 @@ async function getState(): Promise<State> {
 }
 const setState = (patch: Partial<State>) => db.from("ig_state").update(patch).eq("id", 1);
 
+// constant-time compare of the cron secret (hashing first makes the lengths equal)
+async function sameSecret(a: string, b: string): Promise<boolean> {
+  const h = async (s: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
+
 async function isEditor(req: Request): Promise<boolean> {
   const auth = req.headers.get("Authorization");
   if (!auth) return false;
@@ -63,7 +76,9 @@ async function isEditor(req: Request): Promise<boolean> {
 
 async function ig(path: string, token: string, base = IG) {
   const sep = path.includes("?") ? "&" : "?";
-  const r = await fetch(`${base}${path}${sep}access_token=${encodeURIComponent(token)}`);
+  // a network error message would contain the URL, token included: replace it
+  const r = await fetch(`${base}${path}${sep}access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(20000) })
+    .catch(() => { throw new Error("Instagram: network error"); });
   const body = await r.json().catch(() => ({}));
   if (!r.ok || body.error) throw new Error("Instagram: " + (body.error?.message || r.status));
   return body;
@@ -119,15 +134,35 @@ function photoUrls(m: Media): string[] {
   return []; // videos / reels: nothing to put in a photo gallery
 }
 
+const onCdn = (url: string) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && CDN.test(u.hostname);
+  } catch {
+    return false;
+  }
+};
+
+async function fetchPhoto(url: string): Promise<{ bytes: ArrayBuffer; type: string } | null> {
+  if (!onCdn(url)) return null;
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (!r?.ok || !onCdn(r.url)) return null;
+  const type = (r.headers.get("content-type") || "").split(";")[0].trim();
+  if (!PHOTO_TYPES.includes(type) || Number(r.headers.get("content-length") || 0) > MAX_PHOTO) return null;
+  const bytes = await r.arrayBuffer();
+  return bytes.byteLength > MAX_PHOTO ? null : { bytes, type };
+}
+
 async function copyPhotos(m: Media): Promise<string[]> {
   const out: string[] = [];
+  if (!IG_ID.test(m.id)) return out;
   const urls = photoUrls(m);
   for (let n = 0; n < urls.length; n++) {
-    const r = await fetch(urls[n]);
-    if (!r.ok) continue;
+    const p = await fetchPhoto(urls[n]);
+    if (!p) continue;
     const path = `ig/${m.id}/${n + 1}.jpg`;
-    const { error } = await db.storage.from("photos").upload(path, await r.arrayBuffer(), {
-      contentType: r.headers.get("content-type") || "image/jpeg",
+    const { error } = await db.storage.from("photos").upload(path, p.bytes, {
+      contentType: p.type,
       cacheControl: "31536000",
       upsert: true,
     });
@@ -220,6 +255,7 @@ async function baseline(token: string) {
 
 // Bring a skipped post back into the inbox (copies its photos if they were never copied).
 async function restore(s: State, igId: string) {
+  if (!IG_ID.test(igId)) throw new Error("not found");
   const { data: row, error } = await db.from("ig_inbox").select("*").eq("ig_id", igId).single();
   if (error || !row) throw new Error("not found");
   let images: string[] = row.images || [];
@@ -286,16 +322,18 @@ async function sync(s: State) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => null);
+  const body = raw && typeof raw === "object" ? raw : {};
   let s: State;
   try {
     s = await getState();
   } catch (e) {
-    return json({ error: String((e as Error).message) }, 500);
+    console.error(e);
+    return json({ error: "unavailable" }, 500); // before auth: no details
   }
 
   const secret = req.headers.get("x-sync-secret");
-  const viaCron = !!secret && secret === s.sync_secret;
+  const viaCron = !!secret && !!s.sync_secret && (await sameSecret(secret, s.sync_secret));
   if (!viaCron && !(await isEditor(req))) return json({ error: "forbidden" }, 403);
 
   try {
@@ -310,7 +348,7 @@ Deno.serve(async (req) => {
     }
     if (!viaCron && body.action === "set_token") {
       const token = String(body.token || "").trim();
-      if (!token) return json({ error: "missing token" }, 400);
+      if (!token || token.length > 1024 || /\s/.test(token)) return json({ error: "missing token" }, 400);
       const a = await account(token); // throws if the token is wrong
       const days = isIgToken(token) ? 60 : 3650; // system-user tokens do not expire
       await setState({ token, username: a.username, token_expires_at: new Date(Date.now() + days * 864e5).toISOString(), last_error: null });
