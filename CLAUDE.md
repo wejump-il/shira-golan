@@ -13,7 +13,6 @@
 - `index.html` – כל האתר בקובץ אחד (HTML+CSS+JS), RTL בעברית.
 - `admin.html` – ממשק ניהול לשירה: פרויקטים ותמונות. supabase-js 2.45.4 UMD מ-jsdelivr.
 - `config.js` – `window.SITE_CFG = { url, key }` של Supabase. ה-anon key ציבורי בכוונה; האבטחה ב-RLS. נטען כ-`config.js?v=2` (שבירת קאש).
-- `demo.html` – דמו ישן של "עדכון מוואטסאפ". לא מקושר. אפשר למחוק.
 - תמונות: `m3-*`, `gz-*`, `jlm-*`, `bs-penthouse`, `rehavia` (jpg, 1800px, מהאתר הישן שלה), לוגו `logo-dark.png` (טקסט ב-#22201D), `logo-icon.png` (favicon).
 - `supabase.sql` – הסכמה הבסיסית שהורצה.
 - `supabase/migrations/` – שינויים מאוחרים יותר, להריץ לפי הסדר ב-SQL Editor. `01_english` (עמודות `title_en`, `place_en` + תרגום הפרויקטים הקיימים), `02_instagram` (`ig_inbox`, `ig_state`, cron יומי).
