@@ -102,6 +102,7 @@ const here=location.pathname.split('/').pop()||'index.html';
 mn.querySelectorAll('.mnav a').forEach(a=>{if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')});
 
 window.SITE={en,tt,mm,alt,src,sm,esc,projects,purl,view,onLang:f=>hooks.push(f),
-  calm:matchMedia('(prefers-reduced-motion:reduce)').matches,
-  start(){if(en())applyLang();else langLabels()}};
+  calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+/* page scripts run after this file and register their hooks first */
+document.addEventListener('DOMContentLoaded',()=>{if(en())applyLang();else langLabels()});
 })();
