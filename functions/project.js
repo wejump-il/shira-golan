@@ -32,7 +32,13 @@ export async function onRequestGet({ request, env }) {
     .on('meta[name="description"]', set(desc))
     .on('meta[property="og:title"]', set(title))
     .on('meta[property="og:description"]', set(desc));
-  if (img) out = out.on('meta[property="og:image"]', set(img)).on('meta[property^="og:image:"]', { element: el => el.remove() });
+  if (img) {
+    const small = img.replace('/public/photos/', '/public/photos/w/');
+    out = out
+      .on('meta[property="og:image"]', set(img))
+      .on('meta[property^="og:image:"]', { element: el => el.remove() })
+      .on('head', { element: el => el.append(`<link rel="preload" as="image" href="${small.replace(/"/g, '%22')}" fetchpriority="high">`, { html: true }) });
+  }
 
   const res = out.transform(page);
   const r = new Response(res.body, res);

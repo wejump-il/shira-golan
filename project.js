@@ -1,7 +1,8 @@
 const S=window.SITE,id=new URLSearchParams(location.search).get('id')||'';
-let P=[],p=null;
+let P=null,p=null;
 const pg=document.getElementById('pg'),nx=document.getElementById('nx');
 function render(){
+  if(!P)return;
   if(!p){document.getElementById('pt').textContent=S.en()?'Project not found':'הפרויקט לא נמצא';document.getElementById('miss').hidden=false;return}
   const t=S.tt(p);document.getElementById('pt').textContent=t;document.getElementById('pp').textContent=S.mm(p);
   document.getElementById('pn').textContent=p.img.length>1?(S.en()?`${p.img.length} photos`:`${p.img.length} תמונות`):'';

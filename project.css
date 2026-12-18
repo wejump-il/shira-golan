@@ -5,6 +5,8 @@
 .pg button{all:unset;cursor:zoom-in;display:block;background:var(--panel)}
 .pg button:focus-visible{outline:1px solid var(--cu);outline-offset:4px}
 .pg img{width:100%;height:auto}
+.pg:empty{min-height:150vh}
+.pg>button:first-child{min-height:min(60vw,70vh)}
 .pg .rest{columns:2;column-gap:clamp(10px,1.6vw,24px)}
 .pg .rest button{break-inside:avoid;margin-bottom:clamp(10px,1.6vw,24px)}
 .next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:center;margin-top:clamp(64px,9vw,130px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
@@ -15,7 +17,7 @@
 .next b{display:block;font:300 clamp(24px,2.6vw,36px)/1.25 "IBM Plex Sans Hebrew"}
 .next em{display:block;font-style:normal;color:var(--soft);margin-top:8px}
 .miss{padding-block:40px 80px;color:var(--soft)}
-.pg:empty+.miss:not([hidden]){margin-top:-60vh}
+.pg:empty+.miss:not([hidden]){margin-top:-150vh}
 @media (max-width:700px){.pg .rest{columns:1}.next{grid-template-columns:1fr}}
 .spacer{height:clamp(64px,9vw,130px)}
 .miss .to{margin-top:18px}
