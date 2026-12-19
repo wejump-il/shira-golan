@@ -1,0 +1,8 @@
+name = "sgarch"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Public by design: the same anon key the browser gets in config.js. Access is limited by RLS.
+[vars]
+SB_URL = "https://kgchpriqtyoidcycfoto.supabase.co"
+SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtnY2hwcmlxdHlvaWRjeWNmb3RvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDI3NjQsImV4cCI6MjExMTgxODc2NH0.4lR-rpX9vY8D0AWK2EdCrx_6OaLdePM1pRV3BXn2Leg"

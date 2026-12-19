@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /send
+Disallow: /review
+Sitemap: https://sgarch.co.il/sitemap.xml

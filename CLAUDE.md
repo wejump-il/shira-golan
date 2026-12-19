@@ -1,6 +1,6 @@
 # אתר שירה גולן, אדריכלות ועיצוב פנים
 
-אתר תיק עבודות שבנינו (יאיר, סטודיו "מקפצה") לשירה גולן, אדריכלית ומעצבת פנים.
+אתר תיק עבודות שבנינו (יאיר, WeJump) לשירה גולן, אדריכלית ומעצבת פנים.
 אתר נוכחי שלה: sgarch.co.il · אינסטגרם: shiragolan_interiordesigner
 הגרסה הזו רצה זמנית ב-https://yairbib.github.io/shira-golan/ עד שנסגור איתה כיוון ונעבור לדומיין שלה.
 
@@ -10,19 +10,18 @@
 
 אתר סטטי, בלי build. GitHub Pages מ-main (יש `.nojekyll`).
 
-- `index.html` – כל האתר בקובץ אחד (HTML+CSS+JS), RTL בעברית.
-- `admin.html` – ממשק ניהול לשירה: פרויקטים ותמונות. supabase-js 2.45.4 UMD מ-jsdelivr.
+- כל דף: `<page>.html` + `<page>.css` / `<page>.js` משלו (אין סקריפט או style inline, ראו אבטחה). `head.js` רץ ב-head בדפי האתר (שפה + הפניית `#p/`).
+- `admin.html` – ממשק ניהול לשירה: פרויקטים ותמונות. supabase-js 2.45.4 (`dist/umd/supabase.js`) מ-jsdelivr עם SRI.
 - `config.js` – `window.SITE_CFG = { url, key }` של Supabase. ה-anon key ציבורי בכוונה; האבטחה ב-RLS. נטען כ-`config.js?v=2` (שבירת קאש).
-- `demo.html` – דמו ישן של "עדכון מוואטסאפ". לא מקושר. אפשר למחוק.
 - תמונות: `m3-*`, `gz-*`, `jlm-*`, `bs-penthouse`, `rehavia` (jpg, 1800px, מהאתר הישן שלה), לוגו `logo-dark.png` (טקסט ב-#22201D), `logo-icon.png` (favicon).
 - `supabase.sql` – הסכמה הבסיסית שהורצה.
-- `supabase/migrations/` – שינויים מאוחרים יותר, להריץ לפי הסדר ב-SQL Editor. `01_english` (עמודות `title_en`, `place_en` + תרגום הפרויקטים הקיימים), `02_instagram` (`ig_inbox`, `ig_state`, cron יומי).
+- `supabase/migrations/` – שינויים מאוחרים יותר, להריץ לפי הסדר ב-SQL Editor. `01_english` (עמודות `title_en`, `place_en` + תרגום הפרויקטים הקיימים), `02_instagram` (`ig_inbox`, `ig_state`, cron יומי), `03_security` (`is_editor` לפי מייל מאומת ב-auth.users, בלי listing ציבורי של `photos`, bucket לתמונות בלבד עד 15MB).
 - `supabase/functions/ig-sync/index.ts` – Edge Function של סנכרון אינסטגרם. פריסה: `supabase functions deploy ig-sync --project-ref kgchpriqtyoidcycfoto --no-verify-jwt` (האימות נעשה בקוד).
 
 ## פיצול לדפים (באוויר מ-15.12.2026, קומיט 9761907)
 
 לפי בקשת נתי: דף בית קצר, קרוסלת פרויקטים מתחת לסרטון, דף לכל פרויקט, תהליך עבודה אלגנטי. תצוגה מקדימה: https://shira-v2.makpetza.co.il (עותק ב-`demo-kit/clients/shira-v2/site` עם noindex, `demo-kit/bin/deploy shira-v2`).
-- `site.css` / `site.js` משותפים (header, תפריט, שפה, נתוני פרויקטים, מסך מלא). שבירת קאש `?v=N`. דף נרשם לשינוי שפה עם `SITE.onLang(fn)` וקורא `SITE.start()`.
+- `site.css` / `site.js` משותפים (header, תפריט, שפה, נתוני פרויקטים, מסך מלא). שבירת קאש `?v=N`. דף נרשם לשינוי שפה עם `SITE.onLang(fn)`; השפה מוחלת ב-DOMContentLoaded.
 - דפים: `index.html` (סרטון → קרוסלה → משפט + "על שירה"/"תהליך העבודה" → יצירת קשר), `project.html?id=<uuid>` (תמונות, מסך מלא, הפרויקט הבא), `about.html` (אודות + המלצות), `process.html` (`details[name=step]`, תמונה דביקה בדסקטופ; תמונות `img/step-1..6.jpg` = פריימים מהסרטון, זמניות עד שיהיו תמונות מהלקוחה).
 - ה-header, התפריט, יצירת הקשר וה-footer זהים בכל הדפים. נוצרו בסקריפט חד-פעמי, אז שינוי בהם = לשנות בכל 4 הדפים.
 - `index.html#p/<id>` (קישורים שנשלחו + הבוט) מועבר ב-head ל-`project.html?id=`. לא למחוק את ההפניה.
@@ -105,6 +104,13 @@
 ## בוט וואטסאפ (7.12.2026)
 
 שירה ונתי מנהלים את תיק העבודות דרך קבוצת וואטסאפ "האתר של שירה ✨". הקוד: `~/Documents/makpetza/bots-server/shira-site-bot` (README שם), רץ בשרת הבוטים (pm2 `shira-site`), מחובר למספר של יאיר. Claude Opus 5.5 רק מציע פעולות מרשימה סגורה; ביצוע רק אחרי "כן"; אין מחיקה; גיבוי לפני כל שינוי. מפתח ה-API מהארגון הפרטי של יאיר ב-Console (קרדיט Max). הבוט מפעיל את ig-sync כל חצי שעה ושואל על כל פוסט חדש. הניהול (admin.html) עדיין עובד במקביל.
+
+## אבטחה (17.12.2026)
+
+- כל דף עם `<meta http-equiv="Content-Security-Policy">` מחמיר: `script-src`/`style-src 'self'` בלבד, `connect-src` רק ל-Supabase. אסור `<script>` / `<style>` / `style=""` inline (גם בתבניות innerHTML; עיצוב דינמי דרך `el.style`). מקור חיצוני חדש = לעדכן את ה-CSP בכל הדפים.
+- תמונות מה-DB מוצגות רק מ-storage של הפרויקט או קבצים מקומיים (`okImg` ב-site.js). קישורי github.io ישנים הופכים לנתיב מקומי.
+- GitHub Pages לא שולח headers: אין frame-ancestors/HSTS/nosniff. admin.js מסרב לרוץ בתוך frame. במעבר ל-sgarch.co.il: Cloudflare מול GitHub Pages עם Response Header Transform Rule: `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- Auth: לכבות "Allow new users to sign up" ב-Supabase (העורכים כבר קיימים).
 
 ## עבודה
 

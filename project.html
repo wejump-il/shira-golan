@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://kgchpriqtyoidcycfoto.supabase.co; media-src 'self'; font-src 'self'; connect-src 'self' https://kgchpriqtyoidcycfoto.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12110F">
 <title>פרויקט · שירה גולן אדריכלות</title>
@@ -13,38 +15,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script>/* language: ?lang= > saved choice > browser languages (Hebrew if listed) */
-(()=>{const q=new URLSearchParams(location.search).get('lang');let l=q==='en'||q==='he'?q:null;
-try{l=l||localStorage.getItem('lang')}catch(e){}
-l=l||((navigator.languages||[navigator.language]).some(x=>/^(he|iw)\b/i.test(x||''))?'he':'en');
-window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl'})();</script>
+<script src="head.js?v=1"></script>
 <link rel="preconnect" href="https://kgchpriqtyoidcycfoto.supabase.co" crossorigin>
 <link rel="icon" href="logo-icon.png">
 <link rel="apple-touch-icon" href="logo-icon.png">
 <link rel="preload" href="fonts/plex-hebrew-300-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link href="fonts/fonts.css" rel="stylesheet">
 <link href="site.css?v=5" rel="stylesheet">
-<style>
-.back{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;letter-spacing:.04em;color:var(--soft);margin-bottom:clamp(20px,3vw,36px);transition:color .4s}
-.back:hover{color:var(--ink)}
-.phead .n{color:var(--soft);font-size:14px;letter-spacing:.04em;margin-top:10px}
-.pg{min-height:60vh;display:grid;gap:clamp(10px,1.6vw,24px)}
-.pg button{all:unset;cursor:zoom-in;display:block;background:var(--panel)}
-.pg button:focus-visible{outline:1px solid var(--cu);outline-offset:4px}
-.pg img{width:100%;height:auto}
-.pg .rest{columns:2;column-gap:clamp(10px,1.6vw,24px)}
-.pg .rest button{break-inside:avoid;margin-bottom:clamp(10px,1.6vw,24px)}
-.next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:center;margin-top:clamp(64px,9vw,130px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
-.next .ph{aspect-ratio:3/2;overflow:hidden;background:var(--panel)}
-.next img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.next:hover img{transform:scale(1.03)}
-.next small{display:block;font-size:13px;letter-spacing:.04em;color:var(--cu-t);margin-bottom:12px}
-.next b{display:block;font:300 clamp(24px,2.6vw,36px)/1.25 "IBM Plex Sans Hebrew"}
-.next em{display:block;font-style:normal;color:var(--soft);margin-top:8px}
-.miss{padding-block:40px 80px;color:var(--soft)}
-.pg:empty+.miss:not([hidden]){margin-top:-60vh}
-@media (max-width:700px){.pg .rest{columns:1}.next{grid-template-columns:1fr}}
-</style>
+<link href="project.css?v=2" rel="stylesheet">
 </head>
 <body data-en-title="Project · Shira Golan Architecture" data-en-desc="A project by Shira Golan, architecture and interior design." data-dyn-title="1">
 <a class="skip" href="#main" data-en="Skip to content">דילוג לתוכן</a>
@@ -73,8 +51,8 @@ window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==
       <div><span class="k" data-en="Phone">טלפון</span><a href="tel:+972547212583" dir="ltr">054-721-2583</a></div>
       <div><span class="k" data-en="Email">מייל</span><a href="mailto:shira@sgarch.co.il">shira@sgarch.co.il</a></div>
       <div><span class="k" data-en="Follow">עוקבים</span><div class="soc">
-        <a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener">Instagram</a>
-        <a class="fb" href="#" target="_blank" rel="noopener" hidden>Facebook</a>
+        <a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="fb" href="#" target="_blank" rel="noopener noreferrer" hidden>Facebook</a>
       </div></div>
     </div>
   </div>
@@ -89,10 +67,10 @@ window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==
     <p class="n" id="pn"></p>
   </div>
   <div class="pg" id="pg"></div>
-  <div class="miss" id="miss" hidden><p data-en="This project isn't on the site right now.">הפרויקט הזה לא באתר כרגע.</p><p style="margin-top:18px"><a class="tl" href="index.html#projects"><span data-en="See all projects">לכל הפרויקטים</span><span class="fw" aria-hidden="true">←</span></a></p></div>
+  <div class="miss" id="miss" hidden><p data-en="This project isn't on the site right now.">הפרויקט הזה לא באתר כרגע.</p><p class="to"><a class="tl" href="index.html#projects"><span data-en="See all projects">לכל הפרויקטים</span><span class="fw" aria-hidden="true">←</span></a></p></div>
   <a class="next" id="nx" hidden></a>
 </div>
-<div style="height:clamp(64px,9vw,130px)"></div>
+<div class="spacer"></div>
 
 <section class="dark2 band" id="contact">
   <div class="wrap contact">
@@ -103,10 +81,10 @@ window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==
     </div>
     <ul class="cl">
       <li><a href="tel:+972547212583"><small data-en="Phone">טלפון</small><span class="v">054-721-2583</span></a></li>
-      <li><a href="https://wa.me/972547212583" target="_blank" rel="noopener"><small>WhatsApp</small><span class="v">054-721-2583</span></a></li>
+      <li><a href="https://wa.me/972547212583" target="_blank" rel="noopener noreferrer"><small>WhatsApp</small><span class="v">054-721-2583</span></a></li>
       <li><a href="mailto:shira@sgarch.co.il"><small data-en="Email">מייל</small><span class="v">shira@sgarch.co.il</span></a></li>
-      <li><a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener"><small>Instagram</small><span class="v">@shiragolan_interiordesigner</span></a></li>
-      <li class="fbli" hidden><a class="fb" href="#" target="_blank" rel="noopener"><small>Facebook</small><span class="v">Shira Golan</span></a></li>
+      <li><a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener noreferrer"><small>Instagram</small><span class="v">@shiragolan_interiordesigner</span></a></li>
+      <li class="fbli" hidden><a class="fb" href="#" target="_blank" rel="noopener noreferrer"><small>Facebook</small><span class="v">Shira Golan</span></a></li>
     </ul>
   </div>
 </section>
@@ -115,7 +93,7 @@ window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==
 <footer class="wrap foot">
   <img src="logo-light.png" alt="" width="132" height="30">
   <span data-en="Shira Golan, Architecture and Interior Design">שירה גולן, אדריכלות ועיצוב פנים</span>
-  <div class="soc"><a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener">Instagram</a><a class="fb" href="#" target="_blank" rel="noopener" hidden>Facebook</a></div>
+  <div class="soc"><a href="https://www.instagram.com/shiragolan_interiordesigner/" target="_blank" rel="noopener noreferrer">Instagram</a><a class="fb" href="#" target="_blank" rel="noopener noreferrer" hidden>Facebook</a></div>
   <div class="legal"><span data-en="© 2026 Shira Golan. All rights reserved.">© 2026 שירה גולן. כל הזכויות שמורות.</span><a href="accessibility.html" data-en="Accessibility statement">הצהרת נגישות</a></div>
 </footer>
 
@@ -126,26 +104,7 @@ window.__lang=l;document.documentElement.lang=l;document.documentElement.dir=l==
 </dialog>
 
 <script src="config.js?v=2"></script>
-<script src="site.js?v=5"></script>
-<script>
-const S=window.SITE,id=new URLSearchParams(location.search).get('id')||'';
-let P=[],p=null;
-const pg=document.getElementById('pg'),nx=document.getElementById('nx');
-function render(){
-  if(!p){document.getElementById('pt').textContent=S.en()?'Project not found':'הפרויקט לא נמצא';document.getElementById('miss').hidden=false;return}
-  const t=S.tt(p);document.getElementById('pt').textContent=t;document.getElementById('pp').textContent=S.mm(p);
-  document.getElementById('pn').textContent=p.img.length>1?(S.en()?`${p.img.length} photos`:`${p.img.length} תמונות`):'';
-  document.title=t+(S.en()?' · Shira Golan Architecture':' · שירה גולן אדריכלות');
-  const im=(n,k)=>`<button data-k="${k}" aria-label="${S.esc(S.en()?`Open photo ${k+1} full screen`:`פתיחת תמונה ${k+1} במסך מלא`)}"><img src="${S.esc(S.sm(n))}" alt="${S.esc(S.alt(p))}, ${S.en()?'photo':'תמונה'} ${k+1}" ${k?'loading="lazy" decoding="async"':'fetchpriority="high"'}></button>`;
-  pg.innerHTML=im(p.img[0],0)+(p.img.length>1?`<div class="rest">${p.img.slice(1).map((n,k)=>im(n,k+1)).join('')}</div>`:'');
-  const q=P[(P.indexOf(p)+1)%P.length];
-  if(q&&q!==p){nx.hidden=false;nx.href=S.purl(q);
-    nx.innerHTML=`<div class="ph"><img src="${S.esc(S.sm(q.img[0]))}" alt="" loading="lazy" decoding="async"></div><div><small>${S.en()?'Next project':'הפרויקט הבא'}</small><b>${S.esc(S.tt(q))}</b><em>${S.esc(S.mm(q))}</em></div>`}
-}
-pg.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&p)S.view(p,+b.dataset.k)});
-S.projects().then(r=>{P=r;p=P.find(x=>String(x.id)===id)||null;render()});
-S.onLang(render);
-S.start();
-</script>
+<script src="site.js?v=6"></script>
+<script src="project.js?v=2"></script>
 </body>
 </html>

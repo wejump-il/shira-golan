@@ -24,6 +24,13 @@ const src=n=>/[/.]/.test(n)?n:`${n}.jpg`;
 const BKT='/storage/v1/object/public/photos/';
 const sm=n=>{const u=src(n);return u.includes(BKT)&&!u.includes(BKT+'w/')?u.replace(BKT,BKT+'w/'):u};
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.src.includes(BKT+'w/')&&!im.dataset.fb){im.dataset.fb=1;im.src=im.src.replace(BKT+'w/',BKT)}},true);
+/* photos come from the database (the admin, the Instagram sync, the WhatsApp bot): only the project's storage
+   and the site's own files are shown. Old absolute links to the GitHub Pages copy become local paths. */
+const OLD='https://yairbib.github.io/shira-golan/';
+function okImg(u){u=String(u||'');if(u.startsWith(OLD))u=u.slice(OLD.length);
+  const C=window.SITE_CFG,store=C&&C.url?C.url+BKT:null;
+  if(store&&u.startsWith(store))return /^[\w%./-]+$/.test(u.slice(store.length))&&!u.includes('..')?u:null;
+  return /^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp)$/i.test(u)?u:null}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cache=null;
 function projects(){
@@ -31,7 +38,7 @@ function projects(){
   cache=(async()=>{const C=window.SITE_CFG;if(!C||!C.url||!C.key)return STATIC;
     try{const r=await fetch(`${C.url}/rest/v1/projects?select=*&hidden=eq.false&order=sort.asc`,{headers:{apikey:C.key,Authorization:'Bearer '+C.key}});
       if(!r.ok)return STATIC;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return STATIC;
-      return rows.map(x=>({id:x.id,t:x.title,m:x.place,te:x.title_en||'',me:x.place_en||'',img:Array.isArray(x.images)?x.images:[]})).filter(p=>p.img.length);
+      return rows.map(x=>({id:x.id,t:x.title,m:x.place,te:x.title_en||'',me:x.place_en||'',img:(Array.isArray(x.images)?x.images:[]).map(okImg).filter(Boolean)})).filter(p=>p.img.length);
     }catch(e){return STATIC}})();
   return cache;
 }
@@ -102,6 +109,7 @@ const here=location.pathname.split('/').pop()||'index.html';
 mn.querySelectorAll('.mnav a').forEach(a=>{if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')});
 
 window.SITE={en,tt,mm,alt,src,sm,esc,projects,purl,view,onLang:f=>hooks.push(f),
-  calm:matchMedia('(prefers-reduced-motion:reduce)').matches,
-  start(){if(en())applyLang();else langLabels()}};
+  calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+/* page scripts run after this file and register their hooks first */
+document.addEventListener('DOMContentLoaded',()=>{if(en())applyLang();else langLabels()});
 })();

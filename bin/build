@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copies only the public site into dist/ (no CLAUDE.md, supabase/, or other repo files).
+set -eu
+cd "$(dirname "$0")/.."
+rm -rf dist && mkdir dist
+cp *.html *.css *.js *.jpg *.png _headers robots.txt sitemap.xml dist/
+cp -R fonts img video dist/
+grep -rlE 'makpetza|מקפצה' dist && { echo "brand leftover in dist" >&2; exit 1; }
+echo "dist: $(find dist -type f | wc -l | tr -d ' ') files"
