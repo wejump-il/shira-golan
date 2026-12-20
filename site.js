@@ -26,8 +26,8 @@ const sm=n=>{const u=src(n);return u.includes(BKT)&&!u.includes(BKT+'w/')?u.repl
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.src.includes(BKT+'w/')&&!im.dataset.fb){im.dataset.fb=1;im.src=im.src.replace(BKT+'w/',BKT)}},true);
 /* photos come from the database (the admin, the Instagram sync, the WhatsApp bot): only the project's storage
    and the site's own files are shown. Old absolute links to the GitHub Pages copy become local paths. */
-const OLD='https://yairbib.github.io/shira-golan/';
-function okImg(u){u=String(u||'');if(u.startsWith(OLD))u=u.slice(OLD.length);
+const OLD=['https://yairbib.github.io/shira-golan/','https://wejump-il.github.io/shira-golan/','https://sgarch.co.il/'];
+function okImg(u){u=String(u||'');for(const o of OLD)if(u.startsWith(o)){u=u.slice(o.length);break}
   const C=window.SITE_CFG,store=C&&C.url?C.url+BKT:null;
   if(store&&u.startsWith(store))return /^[\w%./-]+$/.test(u.slice(store.length))&&!u.includes('..')?u:null;
   return /^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp)$/i.test(u)?u:null}
