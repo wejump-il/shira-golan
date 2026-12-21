@@ -3,8 +3,8 @@ const CFG = {
   biz: 'שירה גולן · אדריכלות ועיצוב פנים',
   logo: 'logo-light.png',
   // הדף שהלקוח פותח (מפנה לגוגל). הקישורים שכבר נשלחו ימשיכו לעבוד גם כשנעדכן את הקישור לגוגל בתוכו.
-  link: 'https://yairbib.github.io/shira-golan/review.html',
-  site: 'https://yairbib.github.io/shira-golan/',
+  link: 'https://sgarch.co.il/review.html',
+  site: 'https://sgarch.co.il/',
   // הכרטיס בגוגל עוד לא בבעלות שירה, אבל אפשר לכתוב בו ביקורת כבר עכשיו (review.html מפנה למפות)
   pending: false,
   msgs: {
