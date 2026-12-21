@@ -14,5 +14,5 @@ function render(){
     nx.innerHTML=`<div class="ph"><img src="${S.esc(S.sm(q.img[0]))}" alt="" loading="lazy" decoding="async"></div><div><small>${S.en()?'Next project':'הפרויקט הבא'}</small><b>${S.esc(S.tt(q))}</b><em>${S.esc(S.mm(q))}</em></div>`}
 }
 pg.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&p)S.view(p,+b.dataset.k)});
-S.projects().then(r=>{P=r;p=P.find(x=>String(x.id)===id)||null;render()});
+S.projects().then(r=>{P=r;p=P.find(x=>String(x.id)===id)||null;if(p){const c=document.createElement('link');c.rel='canonical';c.href='https://sgarch.co.il/project?id='+encodeURIComponent(id);document.head.append(c)}render()});
 S.onLang(render);
