@@ -1,0 +1,27 @@
+#!/bin/sh
+# Deploys the site to Cloudflare Pages (project "sgarch", in Shira's Cloudflare account).
+#   bin/ship                 -> origin/main to production (sgarch.pages.dev, and sgarch.co.il once attached)
+#   bin/ship preview <ref>   -> a branch to its preview address (<branch>.sgarch.pages.dev)
+# Only Yair deploys to production. The build comes from a clean git export, never from the working tree.
+# Token: a Cloudflare API token (Shira's account only, "Cloudflare Pages: Edit"), kept in the macOS keychain:
+#   security add-generic-password -a "$USER" -s sgarch-cf-pages -w      (asks for the token; nothing on screen)
+set -eu
+cd "$(dirname "$0")/.."
+export CLOUDFLARE_ACCOUNT_ID="19e928a88027c787a0d12ce18cda8c7f"
+CLOUDFLARE_API_TOKEN="$(security find-generic-password -a "$USER" -s sgarch-cf-pages -w 2>/dev/null)" ||
+  { echo "missing token in keychain (sgarch-cf-pages), see the top of bin/ship" >&2; exit 1; }
+export CLOUDFLARE_API_TOKEN
+WRANGLER="npx --yes wrangler@4.175.0"
+
+git fetch -q origin
+if [ "${1:-}" = preview ]; then
+  REF="${2:?usage: bin/ship preview <branch>}"; BRANCH="$REF"; SHA="$(git rev-parse "origin/$REF")"
+else
+  BRANCH=main; SHA="$(git rev-parse origin/main)"
+fi
+
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+git archive "$SHA" | tar -x -C "$TMP"
+sh "$TMP/bin/build" >/dev/null
+echo "deploying $(git log -1 --format='%h %s' "$SHA") -> $BRANCH"
+cd "$TMP" && $WRANGLER pages deploy dist --project-name sgarch --branch "$BRANCH" --commit-hash "$SHA" --commit-dirty=false
