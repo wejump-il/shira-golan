@@ -3,9 +3,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir dist
-cp *.html *.css *.js *.jpg *.png *.ico _headers robots.txt sitemap.xml dist/
+cp *.html *.css *.js *.jpg *.png *.ico _headers _redirects _routes.json robots.txt sitemap.xml dist/
 cp -R fonts img video dist/
-# old WordPress addresses: static redirect pages (GitHub Pages has no server-side redirects)
+# old WordPress addresses: static stubs for GitHub Pages (Cloudflare Pages uses _redirects first)
 cp -R legacy/. dist/
 printf 'sgarch.co.il\n' > dist/CNAME
 grep -rlE 'makpetza|מקפצה' dist && { echo "brand leftover in dist" >&2; exit 1; }
