@@ -1,4 +1,6 @@
 const S=window.SITE,id=new URLSearchParams(location.search).get('id')||'';
+/* /projects/<name>; ?id= is the old address */
+let name='';try{name=decodeURIComponent((location.pathname.match(/^\/projects\/([^/]+)/)||[])[1]||'')}catch(e){}
 let P=null,p=null;
 const pg=document.getElementById('pg'),nx=document.getElementById('nx');
 function render(){
@@ -14,5 +16,5 @@ function render(){
     nx.innerHTML=`<div class="ph"><img src="${S.esc(S.sm(q.img[0]))}" alt="" loading="lazy" decoding="async"></div><div><small>${S.en()?'Next project':'הפרויקט הבא'}</small><b>${S.esc(S.tt(q))}</b><em>${S.esc(S.mm(q))}</em></div>`}
 }
 pg.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&p)S.view(p,+b.dataset.k)});
-S.projects().then(r=>{P=r;p=P.find(x=>String(x.id)===id)||null;if(p){const c=document.createElement('link');c.rel='canonical';c.href='https://sgarch.co.il/project?id='+encodeURIComponent(id);document.head.append(c)}render()});
+S.projects().then(r=>{P=r;p=P.find(x=>name?x.slug===name:String(x.id)===id)||null;render()});
 S.onLang(render);

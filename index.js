@@ -1,5 +1,5 @@
 /* film: wide or tall cut by screen shape; reduced motion keeps only the poster */
-(()=>{const v=document.getElementById('hv'),n=matchMedia('(max-aspect-ratio:4/5)').matches?'video/hero-tall':'video/hero-wide';
+(()=>{const v=document.getElementById('hv'),n=matchMedia('(max-aspect-ratio:4/5)').matches?'/video/hero-tall':'/video/hero-wide';
   v.poster=n+'.jpg';if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.closest('.vhero').classList.add('off');return}
   v.src=n+'.mp4';v.preload='auto';v.play().catch(()=>{})})();
 const S=window.SITE;

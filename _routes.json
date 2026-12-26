@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/project", "/project.html"],
+  "include": ["/project", "/project.html", "/projects/*", "/sitemap.xml"],
   "exclude": []
 }

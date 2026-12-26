@@ -14,11 +14,11 @@ const STATIC=[
  {t:"פנטהאוז מעוצב",m:"בית שמש",te:"Designed penthouse",me:"Beit Shemesh",img:["bs-penthouse"],a:"סלון עם חיפוי קיר מפוספס וספות אפורות",ae:"Living room with a ribbed wall and grey sofas"},
  {t:"תכנון מטבח",m:"ירושלים",te:"Kitchen design",me:"Jerusalem",img:["jlm-kitchen"],a:"מטבח עם תאורה תלויה דקה וחזיתות עץ",ae:"Kitchen with slim pendant lights and wood fronts"},
  {t:"דירה בבניין בוטיק",m:"רחביה, הדמיה בשלב תכנון",te:"Apartment in a boutique building",me:"Rehavia, rendering at planning stage",img:["rehavia"],a:"הדמיית מטבח עם שיש ועץ",ae:"Kitchen rendering with marble and wood"}
-].map((p,i)=>({...p,id:String(i)}));
+].map((p,i)=>({...p,id:String(i),slug:projectSlugs([{id:i,title:p.t,title_en:p.te}])[i]}));
 
 /* English falls back to Hebrew when a project has no English yet */
 const tt=p=>(en()&&p.te)||p.t||'',mm=p=>(en()&&p.te)?(p.me||''):(p.m||''),alt=p=>(en()?(p.ae||p.te):p.a)||tt(p);
-const src=n=>/[/.]/.test(n)?n:`${n}.jpg`;
+const src=n=>/^(https?:|\/)/.test(n)?n:'/'+(/\./.test(n)?n:`${n}.jpg`);
 /* lighter copy (1200px) for cards and the project page; the full photo stays for the full-screen viewer.
    Photos added later have no copy yet: the <img> falls back to the original (see the error listener below). */
 const BKT='/storage/v1/object/public/photos/';
@@ -38,11 +38,12 @@ function projects(){
   cache=(async()=>{const C=window.SITE_CFG;if(!C||!C.url||!C.key)return STATIC;
     try{const r=await fetch(`${C.url}/rest/v1/projects?select=*&hidden=eq.false&order=sort.asc`,{headers:{apikey:C.key,Authorization:'Bearer '+C.key}});
       if(!r.ok)return STATIC;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return STATIC;
-      return rows.map(x=>({id:x.id,t:x.title,m:x.place,te:x.title_en||'',me:x.place_en||'',img:(Array.isArray(x.images)?x.images:[]).map(okImg).filter(Boolean)})).filter(p=>p.img.length);
+      const names=projectSlugs(rows);
+      return rows.map(x=>({id:x.id,slug:names[x.id],t:x.title,m:x.place,te:x.title_en||'',me:x.place_en||'',img:(Array.isArray(x.images)?x.images:[]).map(okImg).filter(Boolean)})).filter(p=>p.img.length);
     }catch(e){return STATIC}})();
   return cache;
 }
-const purl=p=>`project.html?id=${encodeURIComponent(p.id)}`;
+const purl=p=>`/projects/${encodeURIComponent(p.slug)}`;
 
 if(FB){document.querySelectorAll('.fb').forEach(a=>{a.href=FB;a.hidden=false});document.querySelectorAll('.fbli').forEach(li=>li.hidden=false)}
 
@@ -105,7 +106,7 @@ addEventListener('keydown',e=>{if(!mn.classList.contains('open'))return;if(e.key
   if(e.key==='Tab'){const f=[...mn.querySelectorAll('a[href],button')].filter(x=>!x.hidden&&x.offsetParent),a=f[0],z=f[f.length-1];
     if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 /* mark the current page in the menu */
-const here=location.pathname.split('/').pop()||'index.html';
+const here=location.pathname.replace(/\.html$|\/$/g,'');
 mn.querySelectorAll('.mnav a').forEach(a=>{if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')});
 
 window.SITE={en,tt,mm,alt,src,sm,esc,projects,purl,view,onLang:f=>hooks.push(f),
