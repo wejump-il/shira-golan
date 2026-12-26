@@ -1,0 +1,27 @@
+# Every page of the old WordPress site (from its own list, 26.12.2026). bin/build fails if one of them has no redirect.
+/3-2/
+/about-me/
+/about/
+/author/Shira Golan/
+/category/uncategorized/
+/category/מאמרים/
+/category/פרוייקטים/
+/contact/
+/main/
+/process/
+/services/
+/video-blog/
+/works/
+/works/portfolio-details/
+/איך-לעצב-בית-נקי-שגם-ישאר-נקי/
+/בלוג/
+/דירת-יוקרה-בבנין-בוטיק-בשכונת-רחביה-2/
+/דירת-יוקרה-בבנין-בוטיק-בשכונת-רחביה/
+/דירת-נופש-בירושלים/
+/הדמיית-וילה-בשלבי-תכנון-מתקדמים-בדרום/
+/כל-מה-שצריך-לדעת-על-תכנון-מטבח-2/
+/קמיוניקה/
+/רחביה-2/
+/רחביה/
+/שידרוג-דירת-קבלן-בגבעת-זאב/
+/שידרוג-דירת-קבלן/

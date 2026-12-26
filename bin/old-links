@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""GitHub Pages has no redirects, so turn every rule in _redirects into a small redirect page in dist/.
+Then make sure every address in old-urls.txt (the old WordPress site) leads somewhere; fail the build if not."""
+import html, pathlib, sys, urllib.parse as U
+root = pathlib.Path(__file__).resolve().parent.parent
+dist = root / 'dist'
+site = 'https://sgarch.co.il'
+made = 0
+for line in (root / '_redirects').read_text().splitlines():
+    if not line.strip() or line.startswith('#'):
+        continue
+    src, to = line.split()[:2]
+    path = U.unquote(src).removesuffix('/*').strip('/')
+    page = dist / path / 'index.html'
+    if '*' in path or not path or page.exists():
+        continue
+    base, sep, rest = to.partition('?')
+    if (dist / (base.strip('/') + '.html')).is_file() and base != '/':
+        to = base + '.html' + sep + rest
+    t = html.escape(to, quote=True)
+    canonical = html.escape(site + (line.split()[1].split('#')[0]), quote=True)
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(f'''<!doctype html>
+<html lang="he" dir="rtl"><meta charset="utf-8">
+<link rel="canonical" href="{canonical}">
+<meta http-equiv="refresh" content="0;url={t}">
+<title>שירה גולן · אדריכלות ועיצוב פנים</title>
+<p><a href="{t}">לאתר של שירה גולן</a></p>
+</html>
+''')
+    made += 1
+missing = [p for p in (root / 'old-urls.txt').read_text().splitlines()
+           if p and not p.startswith('#') and not (dist / p.strip('/') / 'index.html').is_file()]
+if missing:
+    sys.exit('old addresses without a redirect:\n  ' + '\n  '.join(missing))
+print(f'old links: {made} redirect pages, all old addresses covered')

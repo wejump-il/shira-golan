@@ -1,5 +1,5 @@
 # Old WordPress addresses (indexed by Google, linked from the Google profile) move to the new pages.
-# Cloudflare Pages only. GitHub Pages ignores this file and serves the stubs in legacy/ instead.
+# Cloudflare Pages only. For GitHub Pages, bin/old-links builds a redirect page from every rule here.
 /about/ /about 301
 /about-me/ /about 301
 /process/ /process 301
@@ -8,24 +8,28 @@
 /works/ /#projects 301
 /works/portfolio-details/ /#projects 301
 /category/פרויקטים/ /#projects 301
+/category/פרוייקטים/ /#projects 301
+/category/uncategorized/ / 301
+/category/מאמרים/ / 301
+/author/Shira%20Golan/ /about 301
 /רחביה/ /#projects 301
 /רחביה-2/ /#projects 301
 /הדמיית-וילה-בשלבי-תכנון-מתקדמים-בדרום/ /#projects 301
-/שידרוג-דירת-קבלן-בגבעת-זאב/ /#projects 301
+/שידרוג-דירת-קבלן-בגבעת-זאב/ /project?id=75688ebc-f17c-4a08-9191-40af3c2e27f9 301
 /שידרוג-דירת-קבלן/ /#projects 301
 /דירת-נופש-בירושלים/ /#projects 301
 /דירת-יוקרה-בבנין-בוטיק-בשכונת-רחביה/ /#projects 301
-/דירת-יוקרה-בבנין-בוטיק-בשכונת-רחביה-2/ /#projects 301
+/דירת-יוקרה-בבנין-בוטיק-בשכונת-רחביה-2/ /project?id=80f397f7-e091-4436-93af-0d26fa67f658 301
 /main / 301
 /main/* / 301
 /בלוג / 301
 /בלוג/* / 301
 /video-blog / 301
 /video-blog/* / 301
-/3-2 / 301
-/3-2/* / 301
-/קמיוניקה / 301
-/קמיוניקה/* / 301
+/3-2 /project?id=f757bee3-0003-46aa-8fb0-4edc74da0a2c 301
+/3-2/* /project?id=f757bee3-0003-46aa-8fb0-4edc74da0a2c 301
+/קמיוניקה /project?id=2224b2e3-b373-4e4f-b5fa-dd2bb995a915 301
+/קמיוניקה/* /project?id=2224b2e3-b373-4e4f-b5fa-dd2bb995a915 301
 /feed / 301
 /feed/* / 301
 /category / 301
