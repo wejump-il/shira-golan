@@ -2,7 +2,7 @@
 
 אתר תיק עבודות שבנינו (יאיר, WeJump) לשירה גולן, אדריכלית ומעצבת פנים.
 אתר נוכחי שלה: sgarch.co.il · אינסטגרם: shiragolan_interiordesigner
-הגרסה הזו רצה זמנית ב-https://yairbib.github.io/shira-golan/ עד שנסגור איתה כיוון ונעבור לדומיין שלה.
+האתר באוויר ב-https://sgarch.co.il מ-Cloudflare Pages (ראו "אירוח וכתובות"). שורות ישנות בהמשך על GitHub Pages ו-`project.html?id=` הן היסטוריה.
 
 תקשורת עם יאיר: בעברית.
 
@@ -120,7 +120,7 @@
 ## אירוח וכתובות (26.12.2026)
 
 - האתר החי ב-Cloudflare Pages (פרויקט `sgarch`, בחשבון של שירה). העלאה: `bin/ship` מ-origin/main, רק יאיר. דחיפה ל-main לבדה לא מעדכנת את האתר החי (היא מעדכנת רק את העותק ב-GitHub Pages).
-- www מופנה ל-sgarch.co.il בכלל Redirect ב-Cloudflare. חזרה ל-GitHub Pages: הרשומות ב-`makpetza/_backups/sgarch-dns-before-pages-20261226.txt`, וצריך גם לפרסם שם קומיט 6d5d3a6, כי `/projects/<שם>` נשען על functions של Cloudflare.
+- www מופנה ל-sgarch.co.il בכלל Redirect ב-Cloudflare. חזרה ל-GitHub Pages: הרשומות ב-`makpetza/_backups/sgarch-dns-before-pages-20261226.txt`, ודפי הפרויקטים הקבועים עובדים גם שם (`bin/build` יוצר `projects/<שם>/index.html`). פרויקט שלא ב-`FIXED` לא ייפתח שם.
 - כתובת פרויקט: `/projects/<שם>`. השמות הקבועים ב-`slugs.js` (משותף לדפדפן ול-functions). פרויקט חדש מקבל שם מהכותרת באנגלית, ובלעדיה מהעברית; כדי לקבע אותו מוסיפים שורה ל-`FIXED`. לא לשנות שם קיים.
 - `/project?id=<uuid>` ו-`#p/<uuid>` (קישורים שנשלחו + הבוט) מופנים לכתובת החדשה. לא למחוק.
 - קישורים ונכסים בדפים הם נתיבים מוחלטים (`/site.css`), כי דף פרויקט יושב תחת `/projects/`. `sitemap.xml` נבנה ב-function עם כל הפרויקטים.

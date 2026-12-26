@@ -7,6 +7,9 @@ cp *.html *.css *.js *.jpg *.png *.ico _headers _redirects _routes.json robots.t
 cp -R fonts img video dist/
 # old WordPress addresses: redirect pages for GitHub Pages (Cloudflare Pages uses _redirects first)
 python3 bin/old-links
+# project pages as plain files: GitHub Pages has no functions (stale DNS, rollback). On Cloudflare the function answers first.
+sed -n "s/^ '[0-9a-f-]*':'\([a-z0-9-]*\)'.*/\1/p" slugs.js | while read -r s; do mkdir -p "dist/projects/$s" && cp project.html "dist/projects/$s/index.html"; done
+[ -f dist/projects/beit-shemesh-penthouse/index.html ] || { echo "project pages were not built" >&2; exit 1; }
 printf 'sgarch.co.il\n' > dist/CNAME
 grep -rlE 'makpetza|מקפצה' dist && { echo "brand leftover in dist" >&2; exit 1; }
 echo "dist: $(find dist -type f | wc -l | tr -d ' ') files"

@@ -12,11 +12,13 @@ const FIXED={
  '80f397f7-e091-4436-93af-0d26fa67f658':'rehavia-boutique-building'
 };
 const slugify=t=>String(t||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g,m=>/^['’"״׳\u0300-\u036f\u0591-\u05c7]+$/.test(m)?'':'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
-/* rows: [{id,title,title_en}] -> {id: name}. Two projects with one name: the later one gets a piece of its id. */
+/* rows: [{id,title,title_en}] -> {id: name}. Projects that share a name each get a piece of their id,
+   so the order in the admin never decides which one a link opens. */
+const base=r=>slugify(r.title_en)||slugify(r.title)||String(r.id).slice(0,8);
 globalThis.projectSlugs=rows=>{
-  const out={},used=new Set(Object.values(FIXED));
-  for(const r of rows){const id=String(r.id);if(FIXED[id]){out[id]=FIXED[id];continue}
-    let s=slugify(r.title_en)||slugify(r.title)||id.slice(0,8);if(used.has(s))s+='-'+id.slice(0,4);used.add(s);out[id]=s}
+  const n={},out={};Object.values(FIXED).forEach(s=>n[s]=1);
+  const free=rows.filter(r=>!FIXED[r.id]);free.forEach(r=>{const s=base(r);n[s]=(n[s]||0)+1});
+  for(const r of rows){const s=base(r);out[r.id]=FIXED[r.id]||(n[s]>1?s+'-'+String(r.id).slice(0,4):s)}
   return out};
 globalThis.projectSlugs.slugify=slugify;
 })();

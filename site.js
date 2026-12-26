@@ -8,13 +8,11 @@ const hooks=[];
 
 /* fallback when the database can't be reached; the live list comes from Supabase */
 const STATIC=[
- {t:"בית פרטי ברמת בית שמש",m:"שכונת מ3, תכנון ועיצוב מלא",te:"Private house in Ramat Beit Shemesh",me:"M3 neighborhood, full planning and design",img:["m3-dining","m3-living","m3-kitchen","m3-brass","m3-bedroom","m3-sofa"],a:"סלון ופינת אוכל בבית פרטי",ae:"Living and dining room in a private house"},
- {t:"שדרוג דירת קבלן",m:"גבעת זאב",te:"New-build apartment upgrade",me:"Givat Ze'ev",img:["gz-kitchen","gz-living"],a:"מטבח שחור עם אי לבן ומנורות כדוריות",ae:"Black kitchen with a white island and globe pendants"},
- {t:"דירת נופש",m:"ירושלים",te:"Holiday apartment",me:"Jerusalem",img:["jlm-dining","jlm-living"],a:"פינת אוכל עם קיר טקסטורה ונברשת עגולה",ae:"Dining area with a textured wall and a round chandelier"},
- {t:"פנטהאוז מעוצב",m:"בית שמש",te:"Designed penthouse",me:"Beit Shemesh",img:["bs-penthouse"],a:"סלון עם חיפוי קיר מפוספס וספות אפורות",ae:"Living room with a ribbed wall and grey sofas"},
- {t:"תכנון מטבח",m:"ירושלים",te:"Kitchen design",me:"Jerusalem",img:["jlm-kitchen"],a:"מטבח עם תאורה תלויה דקה וחזיתות עץ",ae:"Kitchen with slim pendant lights and wood fronts"},
- {t:"דירה בבניין בוטיק",m:"רחביה, הדמיה בשלב תכנון",te:"Apartment in a boutique building",me:"Rehavia, rendering at planning stage",img:["rehavia"],a:"הדמיית מטבח עם שיש ועץ",ae:"Kitchen rendering with marble and wood"}
-].map((p,i)=>({...p,id:String(i),slug:projectSlugs([{id:i,title:p.t,title_en:p.te}])[i]}));
+ {slug:"ramat-beit-shemesh-apartment",t:"בית פרטי ברמת בית שמש",m:"שכונת מ3, תכנון ועיצוב מלא",te:"Private house in Ramat Beit Shemesh",me:"M3 neighborhood, full planning and design",img:["m3-dining","m3-living","m3-kitchen","m3-brass","m3-bedroom","m3-sofa"],a:"סלון ופינת אוכל בבית פרטי",ae:"Living and dining room in a private house"},
+ {slug:"givat-zeev-apartment",t:"שדרוג דירת קבלן",m:"גבעת זאב",te:"New-build apartment upgrade",me:"Givat Ze'ev",img:["gz-kitchen","gz-living"],a:"מטבח שחור עם אי לבן ומנורות כדוריות",ae:"Black kitchen with a white island and globe pendants"},
+ {slug:"beit-shemesh-penthouse",t:"פנטהאוז מעוצב",m:"בית שמש",te:"Designed penthouse",me:"Beit Shemesh",img:["bs-penthouse"],a:"סלון עם חיפוי קיר מפוספס וספות אפורות",ae:"Living room with a ribbed wall and grey sofas"},
+ {slug:"rehavia-boutique-building",t:"דירה בבניין בוטיק",m:"רחביה, הדמיה בשלב תכנון",te:"Apartment in a boutique building",me:"Rehavia, rendering at planning stage",img:["rehavia"],a:"הדמיית מטבח עם שיש ועץ",ae:"Kitchen rendering with marble and wood"}
+].map((p,i)=>({...p,id:String(i)}));
 
 /* English falls back to Hebrew when a project has no English yet */
 const tt=p=>(en()&&p.te)||p.t||'',mm=p=>(en()&&p.te)?(p.me||''):(p.m||''),alt=p=>(en()?(p.ae||p.te):p.a)||tt(p);
@@ -33,14 +31,15 @@ function okImg(u){u=String(u||'');for(const o of OLD)if(u.startsWith(o)){u=u.sli
   return /^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp)$/i.test(u)?u:null}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cache=null;
+let offline=false;const off=()=>{offline=true;return STATIC};
 function projects(){
   if(cache)return cache;
-  cache=(async()=>{const C=window.SITE_CFG;if(!C||!C.url||!C.key)return STATIC;
+  cache=(async()=>{const C=window.SITE_CFG;if(!C||!C.url||!C.key)return off();
     try{const r=await fetch(`${C.url}/rest/v1/projects?select=*&hidden=eq.false&order=sort.asc`,{headers:{apikey:C.key,Authorization:'Bearer '+C.key}});
-      if(!r.ok)return STATIC;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return STATIC;
+      if(!r.ok)return off();const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return off();
       const names=projectSlugs(rows);
       return rows.map(x=>({id:x.id,slug:names[x.id],t:x.title,m:x.place,te:x.title_en||'',me:x.place_en||'',img:(Array.isArray(x.images)?x.images:[]).map(okImg).filter(Boolean)})).filter(p=>p.img.length);
-    }catch(e){return STATIC}})();
+    }catch(e){return off()}})();
   return cache;
 }
 const purl=p=>`/projects/${encodeURIComponent(p.slug)}`;
@@ -109,7 +108,7 @@ addEventListener('keydown',e=>{if(!mn.classList.contains('open'))return;if(e.key
 const here=location.pathname.replace(/\.html$|\/$/g,'');
 mn.querySelectorAll('.mnav a').forEach(a=>{if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')});
 
-window.SITE={en,tt,mm,alt,src,sm,esc,projects,purl,view,onLang:f=>hooks.push(f),
+window.SITE={offline:()=>offline,en,tt,mm,alt,src,sm,esc,projects,purl,view,onLang:f=>hooks.push(f),
   calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
 /* page scripts run after this file and register their hooks first */
 document.addEventListener('DOMContentLoaded',()=>{if(en())applyLang();else langLabels()});
